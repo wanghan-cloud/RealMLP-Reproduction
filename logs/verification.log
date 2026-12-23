@@ -1,0 +1,27 @@
+{
+  "passed": true,
+  "experiment_runs": 48,
+  "neural_network_runs": 36,
+  "datasets": 2,
+  "split_seeds": [
+    0,
+    1,
+    2
+  ],
+  "max_metric_recomputation_gap": 5.231901412106055e-08,
+  "author_equivalence": {
+    "check": "baseline vs pinned author implementation",
+    "dataset": "credit-g",
+    "seed": 0,
+    "epochs": 256,
+    "max_absolute_probability_difference": 0.0,
+    "passed": true,
+    "elapsed_seconds": 11.860788600002707
+  },
+  "split_disjoint": true,
+  "checkpoints_valid": true,
+  "checked_checkpoints": 36,
+  "checkpoint_prediction_gap": 2.9782867394523294e-08,
+  "source_hashes_valid": true,
+  "raw_data_matches_source_zip": true
+}

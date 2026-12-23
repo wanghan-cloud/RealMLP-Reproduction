@@ -1,0 +1,3 @@
+START credit-g seed=0 RealMLP-TD-S
+DONE {"dataset": "credit-g", "seed": 0, "method": "RealMLP-TD-S", "n_train": 600, "n_valid": 200, "n_test": 200, "train_seconds": 7.762687200003711, "inference_seconds": 0.005318800001987256, "best_epoch": 205, "n_parameters": 147517, "accuracy": 0.72, "error": 0.28, "balanced_accuracy": 0.6428571428571429, "f1": 0.4909090909090909, "recall": 0.45, "precision": 0.54, "roc_auc": 0.7342857142857143, "average_precision": 0.5359972935135593, "log_loss": 0.6575924564853488, "tn": 117, "fp": 23, "fn": 33, "tp": 27}
+ALL FINISHED

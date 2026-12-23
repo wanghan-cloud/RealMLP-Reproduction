@@ -1,0 +1,5 @@
+D:\Program Files\Python311\Lib\site-packages\sklearn\pipeline.py:61: FutureWarning: This Pipeline instance is not fitted yet. Call 'fit' with appropriate arguments before using other methods such as transform, predict, etc. This will raise an error in 1.8 instead of the current warning.
+  warnings.warn(
+D:\Program Files\Python311\Lib\site-packages\sklearn\pipeline.py:61: FutureWarning: This Pipeline instance is not fitted yet. Call 'fit' with appropriate arguments before using other methods such as transform, predict, etc. This will raise an error in 1.8 instead of the current warning.
+  warnings.warn(
+{"check": "baseline vs pinned author implementation", "dataset": "credit-g", "seed": 0, "epochs": 256, "max_absolute_probability_difference": 0.0, "passed": true, "elapsed_seconds": 11.860788600002707}
