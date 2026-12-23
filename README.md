@@ -1,166 +1,94 @@
-# RealMLP 表格分类算法复现与类别不平衡处理
+# RealMLP 期末报告与可复现实验
 
-本项目为《机器学习》课程期末作业，主要对 NeurIPS 2024 论文中提出的 RealMLP 模型进行局部复现，并针对类别不平衡问题开展改进实验。
+论文：David Holzmüller、Léo Grinsztajn、Ingo Steinwart，*Better by Default: Strong Pre-Tuned MLPs and Boosted Trees on Tabular Data*，NeurIPS 2024。
 
-## 1. 论文信息
+正文文件为 `RealMLP期末报告.docx`。本项目完成的是作者 **RealMLP-TD-S 简化分类变体的局部复现**，并非完整 TD、元调优和全部论文基准的重做。
 
-- **论文名称**：Better by Default: Strong Pre-Tuned MLPs and Boosted Trees on Tabular Data
-- **作者**：David Holzmüller, Léo Grinsztajn, Ingo Steinwart
-- **发表会议**：NeurIPS 2024（CCF-A）
-- **原论文地址**：[arXiv](https://arxiv.org/abs/2407.04491)
-- **原作者代码**：[RealMLP-TD-S](https://github.com/dholzmueller/realmlp-td-s_standalone)
+## 已完成的实际实验
 
-## 2. 项目内容
+- UCI Spambase 和 German Credit 两个真实数据集，数据文件已附，无需下载即可训练。
+- 每个数据集使用三个分层 60/20/20 划分，所有方法在同一划分上比较。
+- 原方法、两个预处理对照、三个类别不平衡适配、逻辑回归和随机森林：共 48 次运行，其中 36 次为 256 轮神经网络训练。
+- 保存划分索引、逐样本预测、逐轮训练记录和模型张量。`results/verification.json` 表明完整性和指标重算检查通过。
+- German Credit 种子 0 完整 256 轮的基线等价性检查通过：整理版本与作者原始实现预测概率最大差为 0。
 
-本项目选取原论文中的 RealMLP-TD-S 简化分类模型作为复现对象，主要完成以下工作。
+实测发现：原模型在 Spambase 的平均准确率约 94.21%，German Credit 约 72.83%。German Credit 仅按平衡准确率选轮时，平均平衡准确率由 65.20% 提高到 72.66%；组合适配为 72.38%，且总体准确率较低。因此不能声称类别加权始终有效，也不能把两份数据上的结果推广为普遍结论。正文给出全部对照及波动。
 
-- 梳理 RealMLP 的模型结构、数学原理及训练策略。
-- 在两个真实数据集上复现原模型。
-- 将 RealMLP 与逻辑回归、随机森林进行对比。
-- 探究不同数据预处理方法对模型性能的影响。
-- 针对类别不平衡问题设计改进方案，并开展对照实验。
-- 整理实验过程中形成的 Agent 工作流与 Skill 文件。
+## 文件说明
 
-## 3. 实验数据集
+| 路径 | 内容 |
+| --- | --- |
+| `RealMLP期末报告.docx` | 中文正文、公式、实验表格和图 |
+| `阅读与答辩说明.md` | 基本概念、结论和常见答辩问题 |
+| `src` | 数据准备、模型、批量训练、统计、验证、报告构建代码 |
+| `vendor/realmlp_td_s` | 锁定版本的作者原始代码，保留原作者声明 |
+| `data` | 原始数据、下载压缩包、来源和哈希 |
+| `sources` | 作者稿 v3、作者代码元数据、作业要求、来源说明 |
+| `results/metrics.csv` | 每一次运行的实际指标 |
+| `results/summary.csv` | 均值与样本标准差 |
+| `results/paired_differences.csv` | 相同种子下相对原方法的差异 |
+| `results/predictions` | 测试行索引、真实标签和预测概率 |
+| `results/histories` | 256 轮验证指标和交叉熵 |
+| `results/checkpoints` | 最佳轮网络张量，不包括预处理对象 |
+| `logs` | 实际运行日志和本项目公开对话记录 |
+| `workflow` | 实验方案和项目形成的 SKILL.md |
+| `assets/equations` | 数学公式 PNG 和 LaTeX 源码 |
 
-本项目采用 UCI Machine Learning Repository 提供的两个公开数据集。
+模型张量只用于核验网络参数。完整推断还需要训练时拟合的类别编码器和缩放器；当前附件没有把它们单独序列化，使用时应运行完整管线重新拟合，不要把 `.pt` 当作开箱即用的业务模型。
 
-| 数据集 | 样本数量 | 原始特征数量 | 分类任务 |
-|---|---:|---:|---|
-| German Credit | 1000 | 20 | 信用风险分类 |
-| Spambase | 4601 | 57 | 垃圾邮件识别 |
+## Windows 运行方法
 
-数据来源：
-
-- [German Credit](https://archive.ics.uci.edu/dataset/144/statlog+german+credit+data)
-- [Spambase](https://archive.ics.uci.edu/dataset/94/spambase)
-
-## 4. 改进方法
-
-针对类别不平衡情况下模型对少数类样本识别能力不足的问题，本项目从训练目标和模型选择两个角度进行改进。
-
-### 4.1 逆频率样本加权
-
-根据训练集中各类别的样本数量设置权重，提高少数类样本在损失函数中的相对贡献。
-
-### 4.2 基于平衡准确率的模型选择
-
-使用验证集平衡准确率（Balanced Accuracy）选择最佳训练轮次，使模型选择过程兼顾不同类别的识别效果。
-
-### 4.3 二因素对照实验
-
-为区分两种改进方法各自的作用，设计以下四组实验。
-
-| 实验方案 | 样本加权 | 平衡准确率选轮 |
-|---|:---:|:---:|
-| 原始 RealMLP-TD-S | × | × |
-| 仅样本加权 | √ | × |
-| 仅改变选轮指标 | × | √ |
-| 组合改进方案 | √ | √ |
-
-## 5. 实验结果
-
-实验采用三个随机种子进行分层数据划分，训练集、验证集和测试集的比例为 6:2:2。
-
-共完成 48 次方法运行，其中包含 36 次神经网络训练。
-
-下表为不同实验方案在两个数据集上的平均平衡准确率。
-
-| 实验方法 | German Credit | Spambase |
-|---|---:|---:|
-| 原始 RealMLP-TD-S | 65.20% | 93.89% |
-| 仅样本加权 | 66.79% | 94.29% |
-| 仅改变选轮指标 | 72.66% | 93.86% |
-| 组合改进方案 | 72.38% | 94.44% |
-
-### 主要结论
-
-- 在 German Credit 数据集上，组合改进方案的平衡准确率提高了 7.18 个百分点。
-- 在 Spambase 数据集上，组合改进方案的平衡准确率提高了 0.55 个百分点。
-- 在 German Credit 数据集上，仅改变模型选择指标取得了最高的平均平衡准确率。
-- 不同改进方法的效果受到数据分布及评价指标的影响，样本加权并不一定能够带来稳定提升。
-
-由于实验规模有限，以上结论仅适用于本次实验条件。
-
-## 6. 项目文件结构
-
-```text
-RealMLP期末报告/
-├── data/                 # 实验数据集及数据来源
-├── logs/                 # 实验运行日志及 Agent 对话相关记录
-├── results/              # 实验结果、模型权重及可视化图表
-├── sources/              # 原论文及相关研究资料
-├── src/                  # 模型实现与实验源代码
-├── vendor/               # 原作者模型实现
-├── workflow/             # 实验工作流及 SKILL.md
-├── README.md             # 项目详细说明
-├── requirements.txt      # Python 依赖环境
-├── run_experiments.ps1   # 实验运行脚本
-└── 期末报告.docx          # 课程期末报告
-```
-
-## 7. 实验环境
-
-- Python 3.11
-- PyTorch 2.5.1
-- NumPy 1.26.4
-- Pandas 2.3.0
-- Scikit-learn 1.7.0
-- Matplotlib 3.10.3
-
-本项目使用 CPU 完成实验，无需独立显卡。
-
-## 8. 运行方法
-
-下载并解压本仓库中的完整附件，进入包含 requirements.txt 的项目目录，在 PowerShell 中执行以下命令。
-
-### 创建虚拟环境
-
-```powershell
-py -3.11 -m venv .venv
-```
-
-### 安装依赖
-
-```powershell
-.\.venv\Scripts\python.exe -m pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-```
-
-### 核验已有实验结果
+本机项目已建立 `.venv` 并完成实验，可直接在本目录 PowerShell 中运行：
 
 ```powershell
 .\run_experiments.ps1
 ```
 
-### 从头重新训练
+此命令重算图表并核验已交付结果，不重新训练。训练入口支持断点续跑，已有 `metrics.csv` 中的配置会跳过。
 
-首次重新训练前，将已有实验结果目录重命名备份。
+换一台机器，建议 Python 3.11，新建环境并安装依赖：
+
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+本机原先没有可用的 CPU PyTorch，本项目安装在独立虚拟环境中；为复用已安装的科学计算库，当前本机环境启用了 `system-site-packages`。压缩包不包含虚拟环境。其他机器按上面的干净环境安装方式即可；不同硬件或库实现可能带来细小数值差异。
+
+完全重新训练时，先保留交付结果，再运行：
 
 ```powershell
 Rename-Item -LiteralPath .\results -NewName results_delivered
 .\run_experiments.ps1 -Train
 ```
 
-更加详细的运行说明请参阅压缩包内的 README.md 文件。
+`results_delivered` 若已存在，先自行选择不同的备份目录名称。请勿直接删除交付结果。新运行会生成新的 `results`，CPU 即可完成，无需显卡。本次实际耗时见逐次指标，桌面负载会影响速度。
 
-## 9. Agent 工作流
+单独运行入口：
 
-本项目使用 AI Agent 辅助完成论文阅读、代码实现、实验分析及结果核验，并将实验过程中形成的方法整理为可复用的工作流。
+```powershell
+.\.venv\Scripts\python.exe src\verify_author_equivalence.py
+.\.venv\Scripts\python.exe src\run_experiments.py
+.\.venv\Scripts\python.exe src\analyze_results.py
+.\.venv\Scripts\python.exe src\verify_results.py
+.\.venv\Scripts\python.exe src\render_equations.py
+.\.venv\Scripts\python.exe src\build_report.py
+```
 
-相关文件包括：
+`build_report.py` 需要完整汇总及检查结果。交付正文使用 Codex 的文档运行库构建；训练脚本没有依赖 Codex 或任何外部 API。文稿中的身份和日期可在该脚本开头附近修改。Word 原生导出与逐页图片属于内部排版核验，交付包不包含大型 QA 图片。
 
-- `workflow/实验方案.md` — 实验设计与实施方案
-- `workflow/reproduce-tabular-paper/SKILL.md` — 表格机器学习论文复现工作流
-- `logs/agent_conversation.jsonl` — 项目实验阶段的原始对话记录
-- `logs/RealMLP_Prompt多轮对话版.md` — 根据项目过程整理的模拟对话脚本
+## 实验口径与限制
 
-## 10. 项目附件下载
+1. 使用原始 UCI 数据，没有声称与作者 OpenML 数据文件和十次随机划分完全一致。三个分层划分的 ± 是样本标准差，并非置信区间。
+2. Spambase 位于论文元训练集合，German Credit 位于元测试集合。本文不重新运行跨数据集元调优；Spambase 的观察不是新的独立元测试证据。
+3. 基线与独立作者代码一致。预处理对照为了保持基线，在独热编码后处理输入；与原文 B.2 数值列先处理的实验顺序有差别。
+4. 适配采用训练集逆频率权重乘整条标签平滑损失，和验证平衡准确率选轮的 2×2 对照；这些基础技术并非本项目发明，贡献在于对该模型的适配和控制实验。
+5. 阈值固定 0.5，未根据测试集调参或筛选种子。仅两个数据集和三次划分，不作统计显著性或普遍领先声明。
+6. 保存并核对的全文为 arXiv 作者稿 v3；正式 NeurIPS 页面确认出版信息，正式 PDF 本次下载超时，不能声称所存文件就是正式会议排版版。
 
-本仓库以压缩包形式提供完整项目，包括课程报告、实验代码、数据集、实验结果、Agent 对话记录及工作流文件。
+## 署名与记录
 
-**[点击下载 RealMLP 期末报告完整附件](./RealMLP期末报告完整附件.zip?raw=true)**
+作者原始实现来自 `dholzmueller/realmlp-td-s_standalone`，提交 `a8c73f75dbeae4ab1ba5bc92372c444ffa0f766e`。修改集中于 `src/models.py`，保留原件便于比对。独立代码仓库快照未附许可证文件，不将这些文件重新声明为本项目原创或擅自添加许可证。
 
----
-
-本项目仅用于机器学习课程学习与学术交流，原论文及第三方代码的相关权利归原作者所有。
+Agent 对话附件是本次任务公开消息的真实导出快照，不包含其他聊天、系统提示或内部推理。正文明确说明 Agent 参与，学生仍应阅读论文、理解结果并按课程规定署名、补齐课程和学号信息后提交。
