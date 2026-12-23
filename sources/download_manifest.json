@@ -1,0 +1,30 @@
+[
+  {
+    "url": "https://proceedings.neurips.cc/paper_files/paper/2024/file/2ee1c87245956e3eaa71aaba5f5753eb-Paper-Conference.pdf",
+    "error": "URLError(TimeoutError('_ssl.c:993: The handshake operation timed out'))"
+  },
+  {
+    "url": "https://pypi.org/pypi/pytabkit/1.0.0/json",
+    "file": "sources\\pypi_v1.json",
+    "bytes": 11714,
+    "sha256": "b4a78152a8d1e230b099c9f6039fdb985c7fc24204def384fd69181c260b0c48"
+  },
+  {
+    "url": "https://api.github.com/repos/dholzmueller/pytabkit/git/trees/v1.0.0?recursive=1",
+    "file": "sources\\tree_v1.json",
+    "bytes": 40351,
+    "sha256": "a693855d0e5d05d9822d8864bbc7f9ae5066a5f6caa144dee1d8febd799648a9"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/dholzmueller/pytabkit/v1.0.0/README.md",
+    "file": "sources\\README_v1.md",
+    "bytes": 7128,
+    "sha256": "69f6a86a93d7066b151ea26d7f0258ea5660109536998730b4f0bb1e3e1c19c5"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/dholzmueller/pytabkit/main/README.md",
+    "file": "sources\\README_current.md",
+    "bytes": 23014,
+    "sha256": "a42f48ecb7d5fe0607b05f6ae5c62f8facfe4f4d09119bdaca267b63782fbf85"
+  }
+]

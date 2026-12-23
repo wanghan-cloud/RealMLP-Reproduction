@@ -1,0 +1,29 @@
+{
+  "commit": "a8c73f75dbeae4ab1ba5bc92372c444ffa0f766e",
+  "files": [
+    {
+      "url": "https://raw.githubusercontent.com/dholzmueller/realmlp-td-s_standalone/a8c73f75dbeae4ab1ba5bc92372c444ffa0f766e/README.md",
+      "file": "vendor\\realmlp_td_s\\README.md",
+      "bytes": 869,
+      "sha256": "87367623944d4d086f4ec07be337f7407d33be538fee6c4f445589378c346a4d"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/dholzmueller/realmlp-td-s_standalone/a8c73f75dbeae4ab1ba5bc92372c444ffa0f766e/check_mlp.py",
+      "file": "vendor\\realmlp_td_s\\check_mlp.py",
+      "bytes": 4468,
+      "sha256": "30bb3775a122ff0d29a49adfc05ab22f41e3a5b37a00cb9effd715c9be1f3c92"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/dholzmueller/realmlp-td-s_standalone/a8c73f75dbeae4ab1ba5bc92372c444ffa0f766e/mlp.py",
+      "file": "vendor\\realmlp_td_s\\mlp.py",
+      "bytes": 8516,
+      "sha256": "072031d99685ef02e6c20307d750a397eb3a178f891120a7199390a47885d3c7"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/dholzmueller/realmlp-td-s_standalone/a8c73f75dbeae4ab1ba5bc92372c444ffa0f766e/preprocessing.py",
+      "file": "vendor\\realmlp_td_s\\preprocessing.py",
+      "bytes": 3616,
+      "sha256": "b51eaf0656f75094b99088ef6f5e7a29b3bb3efec56fd9d18108f9bc43ef6c78"
+    }
+  ]
+}
