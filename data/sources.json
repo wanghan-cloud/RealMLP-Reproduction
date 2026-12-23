@@ -1,0 +1,14 @@
+[
+  {
+    "url": "https://archive.ics.uci.edu/static/public/94/spambase.zip",
+    "file": "data\\spambase.data.zip",
+    "bytes": 125537,
+    "sha256": "813ac1df8effac70463c09c9c4b11e8803eefcab54771af66150852bcdcd1636"
+  },
+  {
+    "url": "https://archive.ics.uci.edu/static/public/144/statlog+german+credit+data.zip",
+    "file": "data\\german.data.zip",
+    "bytes": 29607,
+    "sha256": "e12d9d5def6845c0622634a1cd2ab87fa470668c4298f1ec52a4e403376a435b"
+  }
+]
